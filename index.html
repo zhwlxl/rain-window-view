@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainy Window View | 雨窗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 背景窗景 -->
+        <div class="window-view" id="windowView"></div>
+        
+        <!-- 窗户玻璃/框架 -->
+        <div class="window-frame">
+            <div class="frame-horizontal"></div>
+            <div class="frame-vertical"></div>
+            <div class="window-glass"></div>
+        </div>
+        
+        <!-- 天气画布 -->
+        <canvas id="weatherCanvas"></canvas>
+        
+        <!-- 玻璃水雾效果 -->
+        <div class="fog-layer" id="fogLayer"></div>
+        
+        <!-- 闪电效果 -->
+        <div class="lightning" id="lightning"></div>
+        
+        <!-- 主控制面板 -->
+        <div class="controls">
+            <button class="control-btn toggle-btn" id="menuBtn" title="设置">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+            
+            <button class="control-btn location-btn" id="locationBtn" title="切换地点">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span class="location-label" id="locationLabel">东京</span>
+            </button>
+            
+            <button class="control-btn toggle-btn" id="audioBtn" title="声音开关">
+                <svg id="audioIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <svg id="audioIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- 设置面板 -->
+        <div class="settings-panel hidden" id="settingsPanel">
+            <div class="settings-header">
+                <h3>天气设置</h3>
+                <button class="close-btn" id="closeSettings">×</button>
+            </div>
+            
+            <div class="settings-content">
+                <div class="setting-group">
+                    <label>天气类型</label>
+                    <div class="weather-options">
+                        <button class="weather-btn active" data-weather="rain">🌧️ 雨</button>
+                        <button class="weather-btn" data-weather="snow">❄️ 雪</button>
+                        <button class="weather-btn" data-weather="mixed">🌨️ 雨雪</button>
+                        <button class="weather-btn" data-weather="clear">☀️ 晴朗</button>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label>强度</label>
+                    <input type="range" id="intensitySlider" min="1" max="10" value="5">
+                    <div class="slider-labels">
+                        <span>轻柔</span>
+                        <span>猛烈</span>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label>风速</label>
+                    <input type="range" id="windSlider" min="0" max="10" value="3">
+                    <div class="slider-labels">
+                        <span>无风</span>
+                        <span>狂风</span>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="thunderCheckbox"> ⚡ 雷声
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 地点选择面板 -->
+        <div class="locations-panel hidden" id="locationsPanel">
+            <div class="panel-header">
+                <h3>选择窗景</h3>
+                <button class="close-btn" id="closeLocations">×</button>
+            </div>
+            <div class="locations-grid" id="locationsGrid"></div>
+        </div>
+        
+        <!-- 加载动画 -->
+        <div class="loader hidden" id="loader">
+            <div class="loader-spinner"></div>
+        </div>
+        
+        <!-- 当前信息 -->
+        <div class="info-display" id="infoDisplay">
+            <div class="location-name" id="locationName">东京 · 涩谷</div>
+            <div class="time-display" id="timeDisplay">--:--</div>
+            <div class="weather-desc" id="weatherDesc">小雨</div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

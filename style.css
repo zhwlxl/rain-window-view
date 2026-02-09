@@ -1,0 +1,565 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --glass-bg: rgba(20, 20, 25, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --accent: #8ecae6;
+    --text-primary: rgba(255, 255, 255, 0.95);
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'Cormorant Garamond', sans-serif;
+    background: #0a0a0f;
+}
+
+.app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* 背景窗景 */
+.window-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+    z-index: 1;
+}
+
+.window-view.changing {
+    opacity: 0;
+    transform: scale(1.05);
+}
+
+/* 窗户框架 */
+.window-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.frame-horizontal {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 12px;
+    background: linear-gradient(180deg, 
+        #1a1a20 0%, 
+        #2a2a35 20%, 
+        #1a1a20 50%, 
+        #0f0f15 100%);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    transform: translateY(-50%);
+}
+
+.frame-vertical {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 12px;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        #1a1a20 0%, 
+        #2a2a35 20%, 
+        #1a1a20 50%, 
+        #0f0f15 100%);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.5), inset 1px 0 0 rgba(255,255,255,0.1);
+    transform: translateX(-50%);
+}
+
+.window-glass {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%),
+        linear-gradient(225deg, rgba(255,255,255,0.02) 0%, transparent 40%);
+    box-shadow: 
+        inset 0 0 100px rgba(0,0,0,0.2),
+        inset 0 0 20px rgba(255,255,255,0.02);
+}
+
+/* 天气画布 */
+#weatherCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* 玻璃水雾 */
+.fog-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(ellipse at 30% 70%, rgba(200,210,220,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 30%, rgba(200,210,220,0.05) 0%, transparent 40%);
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* 闪电效果 */
+.lightning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.05s ease;
+}
+
+.lightning.active {
+    opacity: 0.3;
+}
+
+/* 控制面板 */
+.controls {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+    z-index: 100;
+    padding: 12px 24px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 50px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+}
+
+.control-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.control-btn:active {
+    transform: translateY(0);
+}
+
+.toggle-btn {
+    padding: 12px;
+}
+
+.control-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--accent);
+}
+
+.location-btn svg {
+    stroke: #ff9f76;
+}
+
+.location-label {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+/* 设置面板 */
+.settings-panel, .locations-panel {
+    position: absolute;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 400px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    z-index: 101;
+    padding: 24px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.settings-panel.hidden, .locations-panel.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(20px);
+}
+
+.settings-header, .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.settings-header h3, .panel-header h3 {
+    color: var(--text-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.setting-group {
+    margin-bottom: 24px;
+}
+
+.setting-group label {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.weather-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.weather-btn {
+    padding: 14px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.weather-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+}
+
+.weather-btn.active {
+    background: rgba(142, 202, 230, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(142, 202, 230, 0.5);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 10px rgba(142, 202, 230, 0.5);
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* 地点面板 */
+.locations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.locations-grid::-webkit-scrollbar {
+    width: 4px;
+}
+
+.locations-grid::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+}
+
+.locations-grid::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.location-card {
+    position: relative;
+    aspect-ratio: 4/3;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.location-card:hover {
+    transform: scale(1.02);
+    border-color: var(--accent);
+}
+
+.location-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(142, 202, 230, 0.3);
+}
+
+.location-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.location-card:hover img {
+    transform: scale(1.1);
+}
+
+.location-card-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+}
+
+.location-card-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.location-card-country {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-top: 2px;
+}
+
+/* 加载动画 */
+.loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+}
+
+.loader.hidden {
+    display: none;
+}
+
+.loader-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 信息显示 */
+.info-display {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    z-index: 50;
+    color: var(--text-primary);
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+
+.location-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.time-display {
+    font-size: 18px;
+    opacity: 0.8;
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.weather-desc {
+    font-size: 14px;
+    opacity: 0.6;
+    letter-spacing: 0.5px;
+}
+
+/* 工具类 */
+.hidden {
+    display: none !important;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .controls {
+        bottom: 24px;
+        padding: 10px 16px;
+        gap: 12px;
+    }
+    
+    .control-btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    
+    .toggle-btn {
+        padding: 10px;
+    }
+    
+    .control-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+    
+    .location-label {
+        display: none;
+    }
+    
+    .info-display {
+        top: 24px;
+        left: 24px;
+    }
+    
+    .location-name {
+        font-size: 28px;
+    }
+    
+    .time-display {
+        font-size: 16px;
+    }
+    
+    .settings-panel, .locations-panel {
+        bottom: 90px;
+        width: 95%;
+        padding: 20px;
+    }
+    
+    .locations-grid {
+        grid-template-columns: 1fr;
+        max-height: 300px;
+    }
+}
+
+/* 雨滴在玻璃上的效果 */
+.raindrop {
+    position: absolute;
+    background: radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.1) 50%, transparent 70%);
+    border-radius: 50% 50% 45% 45%;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 9;
+}
+
+/* 雪在玻璃上的效果 */
+.snow-on-glass {
+    position: absolute;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 0 4px rgba(255,255,255,0.8);
+}
